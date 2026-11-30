@@ -14,7 +14,7 @@ import ForbiddenPage from '../pages/ForbiddenPage';
  */
 const PrivateRoute = ({ children, allowedRoles, module }) => {
     const { user }          = useContext(AuthContext);
-    const { hasAccess, loading } = usePermissions();
+    const { hasAccess, can, loading } = usePermissions();
 
     // Not logged in
     if (!user) return <Navigate to="/login" replace />;
@@ -30,7 +30,8 @@ const PrivateRoute = ({ children, allowedRoles, module }) => {
     // Module permission check for all users (wait until permissions are loaded)
     if (module) {
         if (loading) return null; // Brief blank while permissions load
-        if (!hasAccess(module)) return <ForbiddenPage />;
+        // Action-level '<module>.view' override counts too (same precedence as backend)
+        if (!hasAccess(module) && !can(`${module}.view`)) return <ForbiddenPage />;
     }
 
     return children;

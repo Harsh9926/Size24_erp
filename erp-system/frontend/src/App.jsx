@@ -193,10 +193,10 @@ function AppInner() {
         <Route path="/attendance"             element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance"><AdminAttendanceDashboard /></PrivateRoute>} />
         <Route path="/attendance/reports"     element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance_reports"><AttendanceReportsPage /></PrivateRoute>} />
         <Route path="/attendance/payroll"     element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance_payroll"><AttendancePayrollPage /></PrivateRoute>} />
-        {/* Admin-only approvals & config */}
-        <Route path="/attendance/assignments" element={<PrivateRoute allowedRoles={['admin']} module="attendance_assignments"><AttendanceAssignmentsPage /></PrivateRoute>} />
-        <Route path="/attendance/approvals"   element={<PrivateRoute allowedRoles={['admin']} module="attendance_approvals"><AttendanceApprovalsPage /></PrivateRoute>} />
-        <Route path="/attendance/settings"    element={<PrivateRoute allowedRoles={['admin']} module="attendance_settings"><AttendanceSettingsPage /></PrivateRoute>} />
+        {/* Approvals & config — admin, or manager when granted in Access Control */}
+        <Route path="/attendance/assignments" element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance_assignments"><AttendanceAssignmentsPage /></PrivateRoute>} />
+        <Route path="/attendance/approvals"   element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance_approvals"><AttendanceApprovalsPage /></PrivateRoute>} />
+        <Route path="/attendance/settings"    element={<PrivateRoute allowedRoles={['admin','manager']} module="attendance_settings"><AttendanceSettingsPage /></PrivateRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/login" replace />} />

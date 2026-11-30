@@ -42,7 +42,7 @@ router.post('/location-change',      authenticateToken, upload.single('selfie'),
 // including shop_user. Gating it would risk breaking the punch screen for
 // employees. Only the sensitive write is permission-checked.
 router.get('/settings',              authenticateToken, ctrl.getSettingsPublic);
-router.put('/settings',              authenticateToken, admin, checkAction('attendance_settings.edit'), ctrl.updateSettings);
+router.put('/settings',              authenticateToken, adminOrManager, checkAction('attendance_settings.edit'), ctrl.updateSettings);
 
 /* ── Admin/Manager dashboards + tables (shop-scoped for managers) ─ */
 router.get('/dashboard',             authenticateToken, adminOrManager, checkAction('attendance.view_team'), ctrl.getDashboardCards);
@@ -60,25 +60,25 @@ router.put('/day-status',            authenticateToken, adminOrManager, checkAct
 // Back-date attendance marking/editing — admin-only (never manager), unlike day-status above.
 router.put('/manual',                authenticateToken, admin, checkAction('attendance.edit'), ctrl.setManualAttendance);
 router.get('/employees',             authenticateToken, adminOrManager, checkAction('attendance_payroll.view'), ctrl.getEmployeeSalaries);
-router.put('/employees/:userId/salary', authenticateToken, admin, checkAction('attendance_payroll.edit'), ctrl.setEmployeeSalary);
+router.put('/employees/:userId/salary', authenticateToken, adminOrManager, checkAction('attendance_payroll.edit'), ctrl.setEmployeeSalary);
 router.get('/payroll',               authenticateToken, adminOrManager, checkAction('attendance_payroll.view'), ctrl.getPayroll);
 
 /* ── Per-employee attendance + payroll settings ─────────────────── */
 router.get('/user-settings/:userId', authenticateToken, adminOrManager, checkAction('attendance_settings.view'), ctrl.getUserSettings);
-router.put('/user-settings/:userId', authenticateToken, admin, checkAction('attendance_settings.edit'), ctrl.saveUserSettings);
+router.put('/user-settings/:userId', authenticateToken, adminOrManager, checkAction('attendance_settings.edit'), ctrl.saveUserSettings);
 
-/* ── Admin-only approvals + config ──────────────────────────────── */
-router.get('/registrations/pending', authenticateToken, admin, checkAction('attendance_approvals.view'),    ctrl.getPendingRegistrations);
-router.put('/registrations/:id/approve', authenticateToken, admin, checkAction('attendance_approvals.approve'), ctrl.approveRegistration);
-router.put('/registrations/:id/reject',  authenticateToken, admin, checkAction('attendance_approvals.reject'),  ctrl.rejectRegistration);
-router.get('/location-changes/pending',  authenticateToken, admin, checkAction('attendance_approvals.view'),    ctrl.getLocationChangeRequests);
-router.put('/location-changes/:id/approve', authenticateToken, admin, checkAction('attendance_approvals.approve'), ctrl.approveLocationChange);
-router.put('/location-changes/:id/reject',  authenticateToken, admin, checkAction('attendance_approvals.reject'),  ctrl.rejectLocationChange);
+/* ── Approvals (admin; manager only if granted in Access Control) ─ */
+router.get('/registrations/pending', authenticateToken, adminOrManager, checkAction('attendance_approvals.view'),    ctrl.getPendingRegistrations);
+router.put('/registrations/:id/approve', authenticateToken, adminOrManager, checkAction('attendance_approvals.approve'), ctrl.approveRegistration);
+router.put('/registrations/:id/reject',  authenticateToken, adminOrManager, checkAction('attendance_approvals.reject'),  ctrl.rejectRegistration);
+router.get('/location-changes/pending',  authenticateToken, adminOrManager, checkAction('attendance_approvals.view'),    ctrl.getLocationChangeRequests);
+router.put('/location-changes/:id/approve', authenticateToken, adminOrManager, checkAction('attendance_approvals.approve'), ctrl.approveLocationChange);
+router.put('/location-changes/:id/reject',  authenticateToken, adminOrManager, checkAction('attendance_approvals.reject'),  ctrl.rejectLocationChange);
 
-/* ── Attendance Assignment Module (Admin only) ──────────────────── */
-router.get('/assignments',                          authenticateToken, admin, checkAction('attendance_assignments.view'), ctrl.getAttendanceAssignments);
-router.get('/assignments/user/:userId',             authenticateToken, admin, checkAction('attendance_assignments.view'), ctrl.getUserAttendanceShops);
-router.post('/assignments/user/:userId',            authenticateToken, admin, checkAction('attendance_assignments.edit'), ctrl.assignUserAttendanceShop);
-router.delete('/assignments/user/:userId/shop/:shopId', authenticateToken, admin, checkAction('attendance_assignments.edit'), ctrl.unassignUserAttendanceShop);
+/* ── Attendance Assignments (admin; manager only if granted) ────── */
+router.get('/assignments',                          authenticateToken, adminOrManager, checkAction('attendance_assignments.view'), ctrl.getAttendanceAssignments);
+router.get('/assignments/user/:userId',             authenticateToken, adminOrManager, checkAction('attendance_assignments.view'), ctrl.getUserAttendanceShops);
+router.post('/assignments/user/:userId',            authenticateToken, adminOrManager, checkAction('attendance_assignments.edit'), ctrl.assignUserAttendanceShop);
+router.delete('/assignments/user/:userId/shop/:shopId', authenticateToken, adminOrManager, checkAction('attendance_assignments.edit'), ctrl.unassignUserAttendanceShop);
 
 module.exports = router;

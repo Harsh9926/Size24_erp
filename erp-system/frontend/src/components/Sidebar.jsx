@@ -226,11 +226,16 @@ const attendanceAdminLinks = [
     { to: '/attendance/settings',  label: 'Settings',       icon: Settings        },
     { to: '/attendance/me',        label: 'My Attendance',  icon: Fingerprint     },
 ];
+// Manager links are filtered by RBAC (module level OR '<module>.view' action
+// override) so whatever admin grants in Access Control shows up here.
 const attendanceManagerLinks = [
-    { to: '/attendance/me',      label: 'My Attendance',   icon: Fingerprint     },
-    { to: '/attendance',         label: 'Shop Attendance', icon: LayoutDashboard },
-    { to: '/attendance/reports', label: 'Reports',         icon: BarChart3       },
-    { to: '/attendance/payroll', label: 'Payroll',         icon: Wallet          },
+    { to: '/attendance/me',          label: 'My Attendance',   icon: Fingerprint,     module: 'attendance'             },
+    { to: '/attendance',             label: 'Shop Attendance', icon: LayoutDashboard, module: 'attendance'             },
+    { to: '/attendance/assignments', label: 'Assignments',     icon: MapPin,          module: 'attendance_assignments' },
+    { to: '/attendance/approvals',   label: 'Approvals',       icon: ShieldCheck,     module: 'attendance_approvals'   },
+    { to: '/attendance/reports',     label: 'Reports',         icon: BarChart3,       module: 'attendance_reports'     },
+    { to: '/attendance/payroll',     label: 'Payroll',         icon: Wallet,          module: 'attendance_payroll'     },
+    { to: '/attendance/settings',    label: 'Settings',        icon: Settings,        module: 'attendance_settings'    },
 ];
 
 const phase3Modules = [
@@ -245,7 +250,7 @@ const phase3Modules = [
 
 const Sidebar = ({ isOpen, onClose }) => {
     const { logout, user }      = useContext(AuthContext);
-    const { hasAccess, loading: permLoading } = usePermissions();
+    const { hasAccess, can, loading: permLoading } = usePermissions();
     const navigate              = useNavigate();
     const [dark, setDark]               = useState(() => localStorage.getItem('erp_theme') === 'dark');
     const [pendingCount, setPendingCount] = useState(0);
@@ -502,7 +507,10 @@ const Sidebar = ({ isOpen, onClose }) => {
                             </button>
                             {attOpen && (
                                 <div className="ml-4 pl-3 border-l border-white/10 space-y-0.5 mt-0.5">
-                                    {(user?.role === 'admin' ? attendanceAdminLinks : attendanceManagerLinks).map(({ to, label, icon: Icon }) => (
+                                    {(user?.role === 'admin'
+                                        ? attendanceAdminLinks
+                                        : attendanceManagerLinks.filter(l => permLoading || hasAccess(l.module) || can(`${l.module}.view`))
+                                    ).map(({ to, label, icon: Icon }) => (
                                         <NavLink key={to} to={to} end={to === '/attendance'}
                                             onClick={() => { if (onClose) onClose(); }}
                                             className={({ isActive }) =>
