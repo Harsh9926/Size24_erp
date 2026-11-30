@@ -21,7 +21,8 @@ const Td = ({ children, right, bold }) => (
 export default function AttendancePayrollPage() {
     const { user } = useContext(AuthContext);
     const { can } = usePermissions();
-    const isAdmin = user?.role === 'admin' && can('attendance_payroll.edit');
+    // Salary edit: anyone granted 'attendance_payroll.edit' (admin by default)
+    const isAdmin = can('attendance_payroll.edit');
     const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
     const [shops, setShops] = useState([]);
     const [shopId, setShopId] = useState('');

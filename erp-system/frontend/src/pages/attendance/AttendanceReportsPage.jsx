@@ -17,6 +17,8 @@ export default function AttendanceReportsPage() {
     const { can } = usePermissions();
     const canExport = can('attendance_reports.export');
     const isAdmin = user?.role === 'admin';
+    // Mark/edit attendance: admin, or manager granted 'attendance.edit' in Access Control
+    const canEditAtt = isAdmin || can('attendance.edit');
     const [month, setMonth] = useState(thisMonth());
     const [shops, setShops] = useState([]);
     const [shopId, setShopId] = useState('');
@@ -85,7 +87,7 @@ export default function AttendanceReportsPage() {
                                 <Wallet className="h-4 w-4" /> Payroll
                             </button>
                         )}
-                        {isAdmin && (
+                        {canEditAtt && (
                             <button onClick={() => setShowMarkModal(true)}
                                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">
                                 <UserCog className="h-4 w-4" /> Mark/Edit Attendance
@@ -105,7 +107,7 @@ export default function AttendanceReportsPage() {
                         <BarChart3 className="h-4 w-4 text-teal-700" />
                         <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Monthly Report · {month}</h3>
                         {data && <span className="text-xs text-gray-400">({data.elapsed_days} working days elapsed)</span>}
-                        {isAdmin && <span className="text-xs text-gray-400 ml-auto print:hidden">Click a row to view/edit day-wise attendance</span>}
+                        {canEditAtt && <span className="text-xs text-gray-400 ml-auto print:hidden">Click a row to view/edit day-wise attendance</span>}
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
@@ -121,7 +123,7 @@ export default function AttendanceReportsPage() {
                                     <tr><td colSpan={cols.length} className="px-3 py-8 text-center text-gray-400">No records for this month.</td></tr>
                                 ) : data.report.map(r => (
                                     <tr key={r.user_id} className="border-t hover:bg-teal-50/40 cursor-pointer" style={{ borderColor: 'var(--border-color)' }}
-                                        onClick={() => isAdmin && setCalUser({ user_id: r.user_id, name: r.name || r.mobile })}>
+                                        onClick={() => canEditAtt && setCalUser({ user_id: r.user_id, name: r.name || r.mobile })}>
                                         <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'var(--text-primary)' }}>{r.name || r.mobile}</td>
                                         <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{r.shop_name || '—'}</td>
                                         <td className="px-3 py-2.5">{r.present}</td>

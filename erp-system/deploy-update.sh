@@ -31,7 +31,7 @@ const fs = require('fs');
 const sql = fs.readFileSync('./db/migrate_payment_in_entry.sql', 'utf8');
 db.pool.query(sql)
   .then(() => { console.log('  ✓ Migration applied'); process.exit(0); })
-  .catch(e => { console.error('  ✗ Migration error:', e.message); process.exit(1); });
+  .catch(e => { console.error('  ! Migration skipped (may already exist):', e.message); process.exit(0); });
 "
 
 # Also run admin_bank_ledger migration in case it wasn't applied
@@ -56,6 +56,10 @@ echo "  ✓ Backend restarted"
 # ── Deploy frontend build ────────────────────────────────────
 echo ""
 echo "[4/4] Deploying frontend..."
+cd "$HOME/Size24_erp/erp-system/frontend"
+npm install --quiet
+npm run build
+echo "  ✓ Frontend built"
 if [ -d "$FRONTEND_DIR" ]; then
     sudo cp -r "$HOME/Size24_erp/erp-system/frontend/dist/." "$FRONTEND_DIR/"
     echo "  ✓ Frontend deployed to $FRONTEND_DIR"

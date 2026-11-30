@@ -57,8 +57,8 @@ router.get('/recent-activity',       authenticateToken, adminOrManager, checkAct
 
 /* ── Payroll: day status, salary config, salary calculation ─────── */
 router.put('/day-status',            authenticateToken, adminOrManager, checkAction('attendance.edit'), ctrl.setDayStatus);
-// Back-date attendance marking/editing — admin-only (never manager), unlike day-status above.
-router.put('/manual',                authenticateToken, admin, checkAction('attendance.edit'), ctrl.setManualAttendance);
+// Back-date attendance marking/editing — admin, or manager granted 'attendance.edit' in Access Control.
+router.put('/manual',                authenticateToken, adminOrManager, checkAction('attendance.edit'), ctrl.setManualAttendance);
 router.get('/employees',             authenticateToken, adminOrManager, checkAction('attendance_payroll.view'), ctrl.getEmployeeSalaries);
 router.put('/employees/:userId/salary', authenticateToken, adminOrManager, checkAction('attendance_payroll.edit'), ctrl.setEmployeeSalary);
 router.get('/payroll',               authenticateToken, adminOrManager, checkAction('attendance_payroll.view'), ctrl.getPayroll);
